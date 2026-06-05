@@ -1,0 +1,215 @@
+// Quorin data model
+// Multi-tenant compliance middleware: Organizations (labs) contain Users who act
+// across connected software Integrations. Quorin ingests their Actions, evaluates
+// them against the org's Protocols (custom or AI-generated), and records
+// ComplianceResults + an immutable AuditLog. Plans gate how many integrations /
+// protocols / GB of storage an org may use.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MEMBER
+}
+
+enum Plan {
+  FREE
+  STARTER
+  PRO
+  CUSTOM
+}
+
+enum IntegrationStatus {
+  CONNECTED
+  DISCONNECTED
+  ERROR
+}
+
+enum ComplianceStatus {
+  COMPLIANT
+  WARNING
+  VIOLATION
+  SKIPPED
+}
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum RuleMode {
+  DETERMINISTIC
+  LLM
+}
+
+enum ProtocolSource {
+  AI_GENERATED
+  CUSTOM
+}
+
+enum ProtocolStatus {
+  DRAFT // generated/created but not yet activated for monitoring
+  ACTIVE
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+
+  // Plan & billing
+  plan                 Plan    @default(FREE)
+  planStatus           String  @default("active") // active | past_due | canceled
+  stripeCustomerId     String? @unique
+  stripeSubscriptionId String?
+  storageUsedBytes     BigInt  @default(0)
+
+  users        User[]
+  integrations Integration[]
+  protocols    Protocol[]
+  actions      Action[]
+  auditLogs    AuditLog[]
+}
+
+model User {
+  id           String               @id @default(cuid())
+  email        String               @unique
+  name         String
+  passwordHash String
+  role         Role                 @default(MEMBER)
+  orgId        String
+  org          Organization         @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  createdAt    DateTime             @default(now())
+  accounts     IntegrationAccount[]
+  actions      Action[]
+
+  @@index([orgId])
+}
+
+model Integration {
+  id            String               @id @default(cuid())
+  orgId         String
+  org           Organization         @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  provider      String // any software identifier, e.g. "labarchives", "benchling", "custom"
+  name          String
+  status        IntegrationStatus    @default(CONNECTED)
+  webhookSecret String               @default(cuid())
+  config        Json? // optional field mapping for the generic adapter
+  createdAt     DateTime             @default(now())
+  accounts      IntegrationAccount[]
+  actions       Action[]
+
+  @@index([orgId])
+}
+
+// Links a Quorin user to their identity inside an external software, so ingested
+// actions can be attributed back to a real person (accountability).
+model IntegrationAccount {
+  id             String      @id @default(cuid())
+  integrationId  String
+  integration    Integration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  externalUserId String // username/email/id within the external software
+  createdAt      DateTime    @default(now())
+
+  @@unique([integrationId, externalUserId])
+  @@index([userId])
+}
+
+// Protocols are owned by an org. They are either authored by the user (CUSTOM) or
+// drafted by the AI protocol finder (AI_GENERATED) and then reviewed/activated.
+model Protocol {
+  id          String         @id @default(cuid())
+  orgId       String
+  org         Organization   @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  code        String? // optional short code, e.g. "ISO_15189"
+  name        String
+  description String
+  category    String         @default("General")
+  source      ProtocolSource @default(CUSTOM)
+  status      ProtocolStatus @default(ACTIVE)
+  sourceUrl   String? // reference link captured during AI research
+  createdById String?
+  createdAt   DateTime       @default(now())
+  rules       Rule[]
+
+  @@unique([orgId, code])
+  @@index([orgId])
+}
+
+model Rule {
+  id          String   @id @default(cuid())
+  protocolId  String
+  protocol    Protocol @relation(fields: [protocolId], references: [id], onDelete: Cascade)
+  key         String
+  description String
+  mode        RuleMode @default(DETERMINISTIC)
+  severity    Severity @default(MEDIUM)
+  appliesTo   String   @default("*")
+  conditions  Json?
+  llmPrompt   String?
+
+  @@index([protocolId])
+}
+
+model Action {
+  id             String             @id @default(cuid())
+  orgId          String
+  org            Organization       @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  integrationId  String
+  integration    Integration        @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+  userId         String?
+  user           User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  externalUserId String
+  type           String
+  summary        String
+  occurredAt     DateTime
+  metadata       Json
+  createdAt      DateTime           @default(now())
+  results        ComplianceResult[]
+
+  @@index([orgId])
+  @@index([userId])
+  @@index([integrationId])
+}
+
+model ComplianceResult {
+  id           String           @id @default(cuid())
+  actionId     String
+  action       Action           @relation(fields: [actionId], references: [id], onDelete: Cascade)
+  ruleId       String
+  ruleKey      String
+  protocolCode String
+  status       ComplianceStatus
+  severity     Severity
+  message      String
+  evaluatedBy  String
+  createdAt    DateTime         @default(now())
+
+  @@index([actionId])
+  @@index([status])
+}
+
+model AuditLog {
+  id        String       @id @default(cuid())
+  orgId     String
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  actorId   String?
+  category  String
+  event     String
+  detail    Json
+  createdAt DateTime     @default(now())
+
+  @@index([orgId])
+  @@index([category])
+}

@@ -1,0 +1,30 @@
+# Dependencies
+node_modules
+
+# Next.js / build output
+.next
+out
+build
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+
+# Secrets & env (keep .env.example tracked as the template)
+.env
+.env*.local
+# Contains the Stitch API key — keep out of version control
+.mcp.json
+
+# Prisma local dev databases (we use Postgres in Docker, but just in case)
+*.db
+*.db-journal
+
+# Logs & coverage
+*.log
+/coverage
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+.idea
+.vscode

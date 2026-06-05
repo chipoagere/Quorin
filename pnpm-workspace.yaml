@@ -1,0 +1,5 @@
+# Allow dependency build scripts (Prisma engines, esbuild, sharp) to run on
+# install instead of being blocked and failing the command. This is a local
+# dev scaffold; review before using in a hardened CI environment.
+dangerouslyAllowAllBuilds: true
+verifyDepsBeforeRun: false
