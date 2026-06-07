@@ -23,6 +23,11 @@ next-env.d.ts
 *.log
 /coverage
 
+# Playwright
+/test-results
+/playwright-report
+/.playwright
+
 # OS / editor cruft
 .DS_Store
 Thumbs.db

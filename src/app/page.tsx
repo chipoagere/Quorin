@@ -105,8 +105,13 @@ export default async function Landing() {
       </section>
 
       <footer className="border-t border-border py-8">
-        <div className="mx-auto max-w-6xl px-6 text-sm text-muted">
-          © {new Date().getFullYear()} Quorin · AI compliance middleware for every regulated industry.
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+          <span>© {new Date().getFullYear()} Quorin · AI compliance middleware for every regulated industry.</span>
+          <nav className="flex items-center gap-5">
+            <Link href="/terms" className="transition-colors hover:text-fg">Terms</Link>
+            <Link href="/privacy" className="transition-colors hover:text-fg">Privacy</Link>
+            <Link href="/get-started" className="transition-colors hover:text-fg">Get started</Link>
+          </nav>
         </div>
       </footer>
     </div>
