@@ -19,13 +19,14 @@ type Draft = {
   category: string;
   description: string;
   sourceUrl?: string;
+  reportingStandard?: string;
   rules: RuleDraft[];
 };
 
-const card = "rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-ink-700 dark:bg-ink-900";
-const input = "mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-ink-700 dark:bg-ink-800 dark:text-zinc-100 dark:placeholder:text-zinc-500";
-const btn = "rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60";
-const btnGhost = "rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-ink-700 dark:text-zinc-200 dark:hover:bg-ink-800";
+const card = "rounded-none border border-slate-200 bg-white p-5 shadow-sm dark:border-ink-700 dark:bg-ink-900";
+const input = "mt-1 w-full rounded-none border border-slate-300 px-3 py-2 text-sm dark:border-ink-700 dark:bg-ink-800 dark:text-zinc-100 dark:placeholder:text-zinc-500";
+const btn = "rounded-none bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60";
+const btnGhost = "rounded-none border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-ink-700 dark:text-zinc-200 dark:hover:bg-ink-800";
 
 export default function ProtocolTools() {
   const router = useRouter();
@@ -68,7 +69,7 @@ function RulePreview({ rules }: { rules: RuleDraft[] }) {
   return (
     <ul className="mt-3 space-y-2">
       {rules.map((r, i) => (
-        <li key={i} className="rounded-md bg-slate-50 p-2 text-xs dark:bg-ink-800">
+        <li key={i} className="rounded-none bg-slate-50 p-2 text-xs dark:bg-ink-800">
           <span className="font-semibold">{r.key}</span> · {r.severity} · {r.mode} · applies to{" "}
           <code>{r.appliesTo}</code>
           <div className="text-slate-500">{r.description}</div>
@@ -156,7 +157,7 @@ function AiFinder({ onSaved }: { onSaved: () => void }) {
       {error && !draft && <p className="mt-2 text-sm text-red-600">{error}</p>}
 
       {draft && (
-        <div className="mt-4 rounded-lg border border-slate-200 p-4 dark:border-ink-700">
+        <div className="mt-4 rounded-none border border-slate-200 p-4 dark:border-ink-700">
           <div className="text-xs font-semibold uppercase tracking-wide text-brand">AI draft — review before saving</div>
           <h3 className="mt-1 text-lg font-bold">{draft.name}</h3>
           <div className="text-sm text-slate-500">
@@ -167,6 +168,11 @@ function AiFinder({ onSaved }: { onSaved: () => void }) {
             <a href={draft.sourceUrl} target="_blank" rel="noreferrer" className="text-xs text-brand underline">
               source
             </a>
+          )}
+          {draft.reportingStandard && (
+            <p className="mt-2 rounded-none bg-slate-50 p-2 text-xs text-slate-600 dark:bg-ink-800 dark:text-zinc-300">
+              <span className="font-semibold">Reporting standard:</span> {draft.reportingStandard}
+            </p>
           )}
           <RulePreview rules={draft.rules} />
           <SaveBar onSave={save} busy={saving} error={error} />
@@ -253,7 +259,7 @@ function CustomBuilder({ onSaved }: { onSaved: () => void }) {
 
       <div className="space-y-3">
         {rules.map((r, i) => (
-          <div key={i} className="rounded-lg border border-slate-200 p-3 dark:border-ink-700">
+          <div key={i} className="rounded-none border border-slate-200 p-3 dark:border-ink-700">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase text-slate-400">Rule {i + 1}</span>
               {rules.length > 1 && (

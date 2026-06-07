@@ -25,7 +25,7 @@ export default async function AuditPage() {
         </div>
         <a
           href="/api/audit/export"
-          className="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
+          className="rounded-none bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
         >
           Download CSV
         </a>

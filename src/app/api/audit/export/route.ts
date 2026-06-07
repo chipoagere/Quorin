@@ -1,17 +1,6 @@
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-
-function csvCell(value: unknown): string {
-  const str =
-    value === null || value === undefined
-      ? ""
-      : typeof value === "object"
-        ? JSON.stringify(value)
-        : String(value);
-  // Escape per RFC 4180
-  if (/[",\n]/.test(str)) return `"${str.replace(/"/g, '""')}"`;
-  return str;
-}
+import { toCsv } from "@/lib/csv";
 
 // Exports the audit trail as CSV. Admins get the whole org; members get the
 // events attributed to them.
@@ -27,13 +16,10 @@ export async function GET() {
     orderBy: { createdAt: "desc" },
   });
 
-  const header = ["id", "createdAt", "category", "event", "actorId", "detail"];
-  const rows = logs.map((log) =>
-    [log.id, log.createdAt.toISOString(), log.category, log.event, log.actorId, log.detail]
-      .map(csvCell)
-      .join(","),
+  const csv = toCsv(
+    ["id", "createdAt", "category", "event", "actorId", "detail"],
+    logs.map((log) => [log.id, log.createdAt.toISOString(), log.category, log.event, log.actorId, log.detail]),
   );
-  const csv = [header.join(","), ...rows].join("\n");
 
   return new Response(csv, {
     headers: {

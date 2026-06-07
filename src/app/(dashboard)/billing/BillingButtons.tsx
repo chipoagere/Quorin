@@ -28,7 +28,7 @@ export function UpgradeButton({ plan, label }: { plan: "STARTER" | "PRO"; label:
       <button
         onClick={go}
         disabled={busy}
-        className="w-full rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
+        className="w-full rounded-none bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
       >
         {busy ? "Redirecting..." : label}
       </button>

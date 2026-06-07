@@ -6,6 +6,7 @@ import { formatLimit } from "@/lib/plans";
 import { Card, Badge } from "@/components/ui";
 import ProtocolTools from "./ProtocolTools";
 import ProtocolActions from "./ProtocolActions";
+import ProtocolAdminBar from "./ProtocolAdminBar";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +45,17 @@ export default async function ProtocolsPage() {
       </div>
 
       {isAdmin ? (
-        <ProtocolTools />
+        <>
+          <Card title="Quick start">
+            <p className="mb-3 text-sm text-slate-600 dark:text-zinc-300">
+              Load the standardized framework protocols (21 CFR Part 11/ALCOA+, ISO 17025, ISO 15189,
+              EU GMP/GLP) — they include data-integrity rules that apply to every action — then
+              re-evaluate to score existing data.
+            </p>
+            <ProtocolAdminBar />
+          </Card>
+          <ProtocolTools />
+        </>
       ) : (
         <Card>
           <p className="text-sm text-slate-500">Only admins can add or edit protocols.</p>
@@ -75,6 +86,12 @@ export default async function ProtocolsPage() {
                         {p.category}
                         {p.code ? ` · ${p.code}` : ""} · {p.description}
                       </div>
+                      {p.reportingStandard && (
+                        <div className="mt-1 text-xs text-slate-400">
+                          <span className="font-semibold text-slate-500 dark:text-zinc-400">Reporting:</span>{" "}
+                          {p.reportingStandard}
+                        </div>
+                      )}
                     </td>
                     <td className="py-3">
                       <Badge tone={p.source === "AI_GENERATED" ? "indigo" : "slate"}>

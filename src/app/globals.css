@@ -2,14 +2,174 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ===== Design tokens (OKLCH). Cool graphite neutrals + a single cobalt accent.
+   Status colors (success/warning/danger) are reserved for compliance state. ===== */
 :root {
   color-scheme: light;
+
+  /* Warm cream neutrals + warm near-black ink + amber accent (relace.ai vibe).
+     Not hard white/black — the neutrals carry warmth, amber is the sparing pop. */
+  --bg: oklch(0.986 0.013 95); /* warm cream ~#fffef2 */
+  --surface: oklch(0.999 0.005 95); /* warm white cards */
+  --surface-2: oklch(0.968 0.013 92); /* deeper cream panels/header */
+  --fg: oklch(0.23 0.006 75); /* warm near-black ~#191918 */
+  --muted: oklch(0.47 0.012 75);
+  --border: oklch(0.9 0.012 92);
+
+  --accent: oklch(0.78 0.15 70); /* amber ~#fcaa2d */
+  --accent-fg: oklch(0.23 0.006 75); /* near-black text on amber */
+
+  --success: oklch(0.6 0.13 152);
+  --warning: oklch(0.72 0.14 75);
+  --danger: oklch(0.58 0.2 25);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Fluid type scale (major-third-ish, viewport-aware). */
+  --step-eyebrow: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+  --step-body: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  --step-lead: clamp(1.0625rem, 0.98rem + 0.45vw, 1.25rem);
+  --step-h3: clamp(1.125rem, 1.04rem + 0.4vw, 1.375rem);
+  --step-h2: clamp(1.6rem, 1.3rem + 1.5vw, 2.4rem);
+  --step-h1: clamp(2.4rem, 1.7rem + 3.4vw, 3.9rem);
+  --step-display: clamp(3rem, 2.2rem + 4.4vw, 5.5rem);
 }
 
 .dark {
   color-scheme: dark;
+
+  --bg: oklch(0.2 0.006 75); /* warm charcoal */
+  --surface: oklch(0.235 0.007 75);
+  --surface-2: oklch(0.27 0.008 75);
+  --fg: oklch(0.95 0.01 90);
+  --muted: oklch(0.72 0.012 85);
+  --border: oklch(0.32 0.009 75);
+
+  --accent: oklch(0.8 0.15 70); /* amber */
+  --accent-fg: oklch(0.2 0.006 75);
+
+  --success: oklch(0.7 0.14 152);
+  --warning: oklch(0.78 0.14 75);
+  --danger: oklch(0.68 0.18 25);
 }
 
-body {
-  @apply bg-slate-50 text-slate-900 antialiased dark:bg-ink-950 dark:text-zinc-100;
+@layer base {
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Distinctive display face + tight tracking on headings (relace.ai feel).
+     Fluid sizes are defaults; Tailwind text-* utilities still win where set. */
+  h1, h2, h3 {
+    font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: var(--step-h1);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+  }
+  h2 {
+    font-size: var(--step-h2);
+    line-height: 1.1;
+  }
+  h3 {
+    font-size: var(--step-h3);
+    line-height: 1.2;
+  }
+  p {
+    text-wrap: pretty;
+  }
+
+  /* One consistent, visible focus ring across the app. */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 0;
+  }
+
+  /* Pressable feedback: buttons + links styled as buttons feel responsive. */
+  button:active,
+  [role="button"]:active,
+  a[data-pressable]:active {
+    transform: scale(0.97);
+  }
+  button {
+    transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out),
+      border-color 150ms var(--ease-out), transform 120ms var(--ease-out), box-shadow 150ms var(--ease-out);
+  }
+}
+
+/* Subtle, reduced-motion-aware entrance for lists/grids. */
+@keyframes q-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.q-rise {
+  animation: q-rise 320ms var(--ease-out) both;
+}
+
+/* Gentle idle float for the floating hero panels. Each instance gets its own
+   --float-dur / --float-delay / --float-dist so they drift out of sync. */
+@keyframes q-float {
+  0%, 100% { transform: translate3d(0, calc(var(--float-dist, 10px) * -1), 0); }
+  50% { transform: translate3d(0, var(--float-dist, 10px), 0); }
+}
+.q-float {
+  animation: q-float var(--float-dur, 7s) ease-in-out var(--float-delay, 0s) infinite;
+  will-change: transform;
+}
+
+/* Neutral glass — purposeful, used only on the hero panels over photography.
+   Warm-tinted translucency so it stays on-brand rather than cold blue. */
+.glass {
+  background: color-mix(in oklch, var(--surface) 62%, transparent);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  border: 1px solid color-mix(in oklch, white 22%, transparent);
+  box-shadow: 0 20px 50px -20px rgb(12 13 17 / 0.55),
+    inset 0 1px 0 0 color-mix(in oklch, white 30%, transparent);
+}
+.glass-dark {
+  background: color-mix(in oklch, oklch(0.22 0.01 75) 52%, transparent);
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  border: 1px solid color-mix(in oklch, white 14%, transparent);
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.7),
+    inset 0 1px 0 0 color-mix(in oklch, white 12%, transparent);
+}
+
+/* Slow drift for the photographic backdrop, so the hero never feels static. */
+@keyframes q-pan {
+  from { transform: scale(1.08) translate3d(0, 0, 0); }
+  to { transform: scale(1.14) translate3d(-1.5%, -1.5%, 0); }
+}
+.q-pan {
+  animation: q-pan 28s ease-in-out alternate infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  button:active,
+  [role="button"]:active {
+    transform: none;
+  }
+  .q-rise,
+  .q-float,
+  .q-pan {
+    animation: none !important;
+  }
 }

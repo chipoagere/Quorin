@@ -1,27 +1,28 @@
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { PLANS, PLAN_ORDER, formatLimit } from "@/lib/plans";
-import { ThemeToggle } from "@/components/theme";
 import { CurrencyToggle, PriceTag } from "@/components/currency";
+import { Reveal, Stagger, StaggerItem } from "@/components/motion";
+import { HeroShowcase } from "./_landing/HeroShowcase";
 
 export const dynamic = "force-dynamic";
 
 const FEATURES = [
   {
-    title: "Sits in the middle of your workflow",
-    body: "Quorin connects to the software your lab already uses and monitors every action in real time — a core compliance monitor for your whole stack.",
+    title: "Sits in the middle of your stack",
+    body: "Quorin connects to the software your lab already runs and checks every action against your protocols the moment it happens.",
   },
   {
-    title: "Connect any software",
-    body: "LabArchives, Benchling, LIMS, or anything that can send a webhook. Bespoke adapters where it helps, a generic one everywhere else.",
+    title: "Connect anything",
+    body: "Token or OAuth auth, inbound webhooks or scheduled polling, and a field map that fits any app's data. No bespoke adapter required.",
   },
   {
-    title: "AI finds your protocols",
-    body: "Search any standard — FDA 21 CFR Part 11, ISO 15189, CLIA — and Quorin's AI drafts a structured, editable rule set. Or author your own.",
+    title: "AI drafts your protocols",
+    body: "Name a standard — 21 CFR Part 11, ISO 15189, CLIA — and the AI drafts a structured, editable rule set, with the reporting requirements attached.",
   },
   {
-    title: "Accountability + instant reports",
-    body: "Every user sees their own actions; admins see everyone. Violations show who and what went wrong, and audit logs export to CSV in a click.",
+    title: "Signed, verifiable reports",
+    body: "A tamper-evident audit trail and reports you can sign and verify, built to sit inside a validated quality system.",
   },
 ];
 
@@ -29,118 +30,92 @@ export default async function Landing() {
   const session = await getSession();
 
   return (
-    <div className="min-h-screen bg-white dark:bg-ink-950">
-      {/* Nav */}
-      <header className="border-b border-slate-100 dark:border-ink-800">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <span className="text-xl font-bold text-brand dark:text-brand-light">Quorin</span>
-          <nav className="flex items-center gap-4 text-sm">
-            <a href="#features" className="text-slate-600 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-white">Features</a>
-            <a href="#pricing" className="text-slate-600 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-white">Pricing</a>
-            <ThemeToggle />
-            {session ? (
-              <Link href="/dashboard" className="rounded-md bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-dark">
-                Go to dashboard
-              </Link>
-            ) : (
-              <>
-                <Link href="/login" className="text-slate-600 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-white">Sign in</Link>
-                <Link href="/register" className="rounded-md bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-dark">
-                  Get started
-                </Link>
-              </>
-            )}
-          </nav>
-        </div>
-      </header>
+    <div className="min-h-screen bg-bg text-fg">
+      <HeroShowcase loggedIn={!!session} />
 
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-violet-50 to-transparent dark:from-violet-500/10" />
-        <div className="relative mx-auto max-w-6xl px-6 py-20 text-center">
-          <p className="text-sm font-semibold uppercase tracking-wide text-brand dark:text-brand-light">Autonomous lab compliance</p>
-          <h1 className="mx-auto mt-3 max-w-3xl text-4xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-5xl">
-            Compliance that watches your lab in real time
-          </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg text-slate-600 dark:text-zinc-300">
-            Quorin is middleware for life-science labs. It connects to your software, checks every
-            action against the protocols you must follow, and flags problems the moment they happen —
-            so audits stop being a fire drill.
-          </p>
-          <div className="mt-8 flex justify-center gap-3">
-            <Link href={session ? "/dashboard" : "/register"} className="rounded-md bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-dark">
-              {session ? "Open dashboard" : "Start free"}
-            </Link>
-            <a href="#pricing" className="rounded-md border border-slate-300 px-6 py-3 font-semibold text-slate-700 hover:bg-slate-50 dark:border-ink-700 dark:text-zinc-200 dark:hover:bg-ink-800">
-              See pricing
-            </a>
-          </div>
-          <p className="mt-3 text-xs text-slate-400 dark:text-zinc-500">Free forever for one integration, one protocol, and 15 GB.</p>
+      {/* Credibility strip */}
+      <section className="border-b border-border bg-surface">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-10 gap-y-3 px-6 py-6 text-sm font-medium text-muted">
+          <span className="text-xs uppercase tracking-wide text-muted/70">Connects with</span>
+          {["LabArchives", "Benchling", "GitHub", "Slack", "Any webhook"].map((n) => (
+            <span key={n}>{n}</span>
+          ))}
         </div>
       </section>
 
       {/* Features */}
-      <section id="features" className="border-t border-slate-100 bg-slate-50 py-20 dark:border-ink-800 dark:bg-ink-900">
+      <section id="features" className="bg-surface-2 py-20 md:py-28">
         <div className="mx-auto max-w-6xl px-6">
-          <h2 className="text-center text-3xl font-bold dark:text-white">How Quorin works</h2>
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+          <Reveal>
+            <h2 className="max-w-2xl font-semibold tracking-tight [font-size:var(--step-h2)]">
+              Compliance work that keeps up with the bench
+            </h2>
+          </Reveal>
+          <Stagger className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
             {FEATURES.map((f) => (
-              <div key={f.title} className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-ink-700 dark:bg-ink-800">
-                <h3 className="text-lg font-semibold dark:text-zinc-100">{f.title}</h3>
-                <p className="mt-2 text-sm text-slate-600 dark:text-zinc-400">{f.body}</p>
-              </div>
+              <StaggerItem key={f.title}>
+                <div className="h-full rounded-2xl border border-border bg-surface p-6 shadow-sm transition duration-300 ease-out-expo hover:-translate-y-1 hover:shadow-md">
+                  <h3 className="font-semibold tracking-tight [font-size:var(--step-h3)]">{f.title}</h3>
+                  <p className="mt-2.5 max-w-[60ch] text-[15px] leading-relaxed text-muted">{f.body}</p>
+                </div>
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
         </div>
       </section>
 
       {/* Pricing */}
-      <section id="pricing" className="py-20">
+      <section id="pricing" className="py-20 md:py-28">
         <div className="mx-auto max-w-6xl px-6">
-          <h2 className="text-center text-3xl font-bold dark:text-white">Simple, scaling pricing</h2>
-          <p className="mt-2 text-center text-slate-600 dark:text-zinc-400">More software, more protocols, more storage as you grow.</p>
-          <div className="mt-6 flex justify-center">
-            <CurrencyToggle />
-          </div>
-          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <Reveal>
+            <h2 className="font-semibold tracking-tight [font-size:var(--step-h2)]">Pricing that scales with you</h2>
+            <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">
+              More software, more protocols, more storage as you grow.
+            </p>
+            <div className="mt-6">
+              <CurrencyToggle />
+            </div>
+          </Reveal>
+          <Stagger className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
             {PLAN_ORDER.map((id) => {
               const def = PLANS[id];
               return (
-                <div
-                  key={id}
-                  className={`flex flex-col rounded-xl border bg-white p-6 shadow-sm dark:bg-ink-900 ${
-                    def.highlight ? "border-brand ring-1 ring-brand" : "border-slate-200 dark:border-ink-700"
-                  }`}
-                >
-                  <div className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-zinc-400">{def.name}</div>
-                  <div className="mt-2 text-3xl font-bold dark:text-white">
-                    <PriceTag eur={def.priceEur} usd={def.priceUsd} />
+                <StaggerItem key={id}>
+                  <div
+                    className={`flex h-full flex-col rounded-2xl border bg-surface p-6 shadow-sm transition duration-300 ease-out-expo hover:-translate-y-1 hover:shadow-md ${
+                      def.highlight ? "border-accent/60 ring-1 ring-accent/40" : "border-border"
+                    }`}
+                  >
+                    <div className="text-xs font-semibold uppercase tracking-wide text-muted">{def.name}</div>
+                    <div className="mt-2 text-3xl font-semibold tracking-tight">
+                      <PriceTag eur={def.priceEur} usd={def.priceUsd} />
+                    </div>
+                    <p className="mt-1 text-xs text-muted">{def.blurb}</p>
+                    <ul className="mt-4 flex-1 space-y-1 text-sm text-muted">
+                      <li>{formatLimit(def.maxIntegrations)} integrations</li>
+                      <li>{formatLimit(def.maxProtocols)} protocols</li>
+                      <li>{def.storageGb === Infinity ? "Unlimited" : `${def.storageGb} GB`} storage</li>
+                    </ul>
+                    {id === "CUSTOM" ? (
+                      <a href="mailto:sales@quorin.app?subject=Quorin%20Custom%20plan" className="mt-4 rounded-md border border-border bg-surface px-4 py-2 text-center text-sm font-semibold text-fg transition hover:bg-surface-2 active:scale-[0.98]">
+                        Contact sales
+                      </a>
+                    ) : (
+                      <Link href="/register" className="mt-4 rounded-md bg-brand px-4 py-2 text-center text-sm font-semibold text-white transition hover:bg-brand-dark active:scale-[0.98]">
+                        {id === "FREE" ? "Start free" : `Choose ${def.name}`}
+                      </Link>
+                    )}
                   </div>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">{def.blurb}</p>
-                  <ul className="mt-4 flex-1 space-y-1 text-sm text-slate-600 dark:text-zinc-300">
-                    <li>{formatLimit(def.maxIntegrations)} integrations</li>
-                    <li>{formatLimit(def.maxProtocols)} protocols</li>
-                    <li>{def.storageGb === Infinity ? "Unlimited" : `${def.storageGb} GB`} storage</li>
-                  </ul>
-                  {id === "CUSTOM" ? (
-                    <a href="mailto:sales@quorin.app?subject=Quorin%20Custom%20plan" className="mt-4 rounded-md border border-slate-300 px-4 py-2 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-ink-700 dark:text-zinc-200 dark:hover:bg-ink-800">
-                      Contact sales
-                    </a>
-                  ) : (
-                    <Link href="/register" className="mt-4 rounded-md bg-brand px-4 py-2 text-center text-sm font-semibold text-white hover:bg-brand-dark">
-                      {id === "FREE" ? "Start free" : `Choose ${def.name}`}
-                    </Link>
-                  )}
-                </div>
+                </StaggerItem>
               );
             })}
-          </div>
+          </Stagger>
         </div>
       </section>
 
-      <footer className="border-t border-slate-100 py-8 dark:border-ink-800">
-        <div className="mx-auto max-w-6xl px-6 text-sm text-slate-400 dark:text-zinc-500">
-          © {new Date().getFullYear()} Quorin — compliance middleware for life-science labs.
+      <footer className="border-t border-border py-8">
+        <div className="mx-auto max-w-6xl px-6 text-sm text-muted">
+          © {new Date().getFullYear()} Quorin · compliance middleware for life-science labs.
         </div>
       </footer>
     </div>

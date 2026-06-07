@@ -78,6 +78,9 @@ model Organization {
   protocols    Protocol[]
   actions      Action[]
   auditLogs    AuditLog[]
+  invites      Invite[]
+  reports      Report[]
+  notifications Notification[]
 }
 
 model User {
@@ -91,6 +94,7 @@ model User {
   createdAt    DateTime             @default(now())
   accounts     IntegrationAccount[]
   actions      Action[]
+  ownedIntegrations Integration[]   @relation("IntegrationOwner")
 
   @@index([orgId])
 }
@@ -103,12 +107,44 @@ model Integration {
   name          String
   status        IntegrationStatus    @default(CONNECTED)
   webhookSecret String               @default(cuid())
-  config        Json? // optional field mapping for the generic adapter
+  // Generic "connect anything" config: auth/poll/webhook/field-mapping (see
+  // src/lib/integrations). Shape documented in IntegrationConfig.
+  config        Json?
+  // The member who owns/monitors this integration. Null = org-level (admin-managed).
+  ownerId       String?
+  owner         User?                @relation("IntegrationOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  authType      String               @default("none") // none | token | oauth2
+  // Encrypted-at-rest JSON blob (src/lib/crypto.ts):
+  // { token, refreshToken, expiresAt, clientId, clientSecret }
+  credentials   String?
+  pollCursor    String? // last seen cursor/timestamp for incremental polling
+  lastSyncedAt  DateTime?
+  lastError     String? // surfaced in the UI when status = ERROR
   createdAt     DateTime             @default(now())
   accounts      IntegrationAccount[]
   actions       Action[]
 
   @@index([orgId])
+  @@index([ownerId])
+}
+
+// An admin-issued invitation for a new member to join the org. Single-use,
+// expiring; the join flow validates it and creates the user.
+model Invite {
+  id           String       @id @default(cuid())
+  orgId        String
+  org          Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  email        String
+  code         String       @unique @default(cuid())
+  role         Role         @default(MEMBER)
+  invitedById  String?
+  acceptedById String?
+  acceptedAt   DateTime?
+  expiresAt    DateTime
+  createdAt    DateTime     @default(now())
+
+  @@index([orgId])
+  @@index([code])
 }
 
 // Links a Quorin user to their identity inside an external software, so ingested
@@ -139,6 +175,9 @@ model Protocol {
   source      ProtocolSource @default(CUSTOM)
   status      ProtocolStatus @default(ACTIVE)
   sourceUrl   String? // reference link captured during AI research
+  // What an official compliance report for this standard must demonstrate (+ key
+  // clauses/citation). Set by the AI finder or a standard template; shown in reports.
+  reportingStandard String?
   createdById String?
   createdAt   DateTime       @default(now())
   rules       Rule[]
@@ -208,8 +247,67 @@ model AuditLog {
   category  String
   event     String
   detail    Json
+  // Tamper-evident hash chain (per org). hash = sha256(prevHash + canonical(entry)).
+  // Editing/deleting any row breaks every subsequent hash. See src/lib/audit.ts.
+  prevHash  String?
+  hash      String?
   createdAt DateTime     @default(now())
 
   @@index([orgId])
   @@index([category])
+}
+
+// An issued compliance report: an immutable snapshot of the report data, sealed
+// with a content hash and one or more authenticated e-signatures, independently
+// checkable at /verify/<id>.
+model Report {
+  id            String            @id @default(cuid())
+  orgId         String
+  org           Organization      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  title         String
+  scope         String
+  periodFrom    DateTime?
+  periodTo      DateTime?
+  generatedById String?
+  payload       Json // full ComplianceReport snapshot at issuance
+  contentHash   String // sha256 of canonical payload
+  auditHeadHash String? // org audit-chain head hash at issuance
+  createdAt     DateTime          @default(now())
+  signatures    ReportSignature[]
+
+  @@index([orgId])
+}
+
+// A violation/warning alert raised in real time when an action fails a rule.
+// userId is the recipient (an admin, and/or the attributed member); null = any admin.
+model Notification {
+  id        String       @id @default(cuid())
+  orgId     String
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  userId    String?
+  actionId  String?
+  severity  Severity     @default(MEDIUM)
+  status    ComplianceStatus @default(VIOLATION)
+  title     String
+  message   String
+  read      Boolean      @default(false)
+  createdAt DateTime     @default(now())
+
+  @@index([orgId, userId, read])
+  @@index([createdAt])
+}
+
+// A Part 11-style electronic signature on an issued report: who, role, meaning,
+// when — captured after re-authentication and bound to the sealed report.
+model ReportSignature {
+  id         String   @id @default(cuid())
+  reportId   String
+  report     Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  signerId   String?
+  signerName String
+  signerRole String
+  meaning    String // e.g. "Approved", "Reviewed"
+  signedAt   DateTime @default(now())
+
+  @@index([reportId])
 }

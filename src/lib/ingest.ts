@@ -1,9 +1,13 @@
 import { prisma } from "@/lib/db";
 import { audit } from "@/lib/audit";
-import { resolveAdapter } from "@/integrations/types";
+import { resolveAdapter, type NormalizedAction } from "@/integrations/types";
 import { evaluateAction } from "@/lib/compliance/engine";
+import { notifyViolations } from "@/lib/notifications";
+import { getConfig } from "@/lib/integrations/config";
+import { applyMapping, extractEvents } from "@/lib/integrations/mapping";
 import "@/integrations/labarchives"; // ensure adapters self-register
 import "@/integrations/generic";
+import type { Integration } from "@prisma/client";
 
 export type IngestSummary = {
   ingested: number;
@@ -12,22 +16,32 @@ export type IngestSummary = {
   warnings: number;
 };
 
-// Core pipeline: raw payload -> normalized actions -> attributed Action rows ->
-// compliance evaluation -> audit trail. Shared by the webhook route and tooling.
-export async function ingestPayload(
-  integrationId: string,
+// Turn a raw inbound payload into normalized actions. Prefers the integration's
+// configured field map ("connect anything"); falls back to the provider adapter
+// (or the generic adapter) for payloads already in Quorin's envelope.
+export function normalizePayload(
+  integration: Pick<Integration, "provider" | "config">,
   payload: unknown,
-): Promise<IngestSummary> {
-  const integration = await prisma.integration.findUnique({ where: { id: integrationId } });
-  if (!integration) throw new Error("INTEGRATION_NOT_FOUND");
-
+): NormalizedAction[] {
+  const cfg = getConfig(integration);
+  if (cfg.map && (cfg.map.externalUserId || cfg.map.type)) {
+    return extractEvents(payload, cfg.poll?.eventsPath)
+      .map((evt) => applyMapping(evt, cfg.map!))
+      .filter((a): a is NormalizedAction => a !== null);
+  }
   const adapter = resolveAdapter(integration.provider);
-  if (!adapter) throw new Error(`NO_ADAPTER:${integration.provider}`);
+  return adapter ? adapter.normalize(payload) : [];
+}
 
-  const normalized = adapter.normalize(payload);
+// Store + evaluate + audit a batch of already-normalized actions. Shared by the
+// webhook route, the test endpoint, and the poller.
+export async function ingestNormalized(
+  integration: Pick<Integration, "id" | "orgId" | "ownerId">,
+  actions: NormalizedAction[],
+): Promise<IngestSummary> {
   const summary: IngestSummary = { ingested: 0, results: 0, violations: 0, warnings: 0 };
 
-  for (const action of normalized) {
+  for (const action of actions) {
     // Attribute to a Quorin user via the linked external account, if any.
     const link = await prisma.integrationAccount.findUnique({
       where: {
@@ -42,7 +56,9 @@ export async function ingestPayload(
       data: {
         orgId: integration.orgId,
         integrationId: integration.id,
-        userId: link?.userId ?? null,
+        // Attribute to the linked external account, else to the integration's
+        // owner (the member who monitors it), so it surfaces on their dashboard.
+        userId: link?.userId ?? integration.ownerId ?? null,
         externalUserId: action.externalUserId,
         type: action.type,
         summary: action.summary,
@@ -56,6 +72,9 @@ export async function ingestPayload(
     summary.results += results.length;
     summary.violations += results.filter((r) => r.status === "VIOLATION").length;
     summary.warnings += results.filter((r) => r.status === "WARNING").length;
+
+    // Real-time alerts for anything out of compliance.
+    await notifyViolations(integration, link?.userId ?? integration.ownerId ?? null, action.externalUserId, results);
 
     await audit({
       orgId: integration.orgId,
@@ -73,4 +92,17 @@ export async function ingestPayload(
   }
 
   return summary;
+}
+
+// Core pipeline: raw payload -> normalized actions -> attributed Action rows ->
+// compliance evaluation -> audit trail. Shared by the webhook route and tooling.
+export async function ingestPayload(
+  integrationId: string,
+  payload: unknown,
+): Promise<IngestSummary> {
+  const integration = await prisma.integration.findUnique({ where: { id: integrationId } });
+  if (!integration) throw new Error("INTEGRATION_NOT_FOUND");
+
+  const normalized = normalizePayload(integration, payload);
+  return ingestNormalized(integration, normalized);
 }

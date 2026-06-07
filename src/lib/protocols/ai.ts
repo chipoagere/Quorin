@@ -27,6 +27,7 @@ export const protocolDraftSchema = z.object({
   category: z.string().default("General"),
   description: z.string().default(""),
   sourceUrl: z.string().optional(),
+  reportingStandard: z.string().optional(),
   rules: z.array(ruleDraftSchema).default([]),
 });
 
@@ -45,6 +46,9 @@ A rule is one of two modes:
 
 "appliesTo" is the action type the rule checks, or "*" for all actions.
 Prefer DETERMINISTIC rules where the requirement is concrete; use LLM rules only for judgment calls.
+ALWAYS include 1-2 cross-cutting data-integrity rules with "appliesTo":"*" so the standard is
+monitored on every action — e.g. attributable (field "externalUserId", operator "exists") and
+contemporaneous (field "occurredAt", operator "exists").
 
 Output ONLY a JSON object (optionally inside a \`\`\`json fenced block), no prose:
 {
@@ -53,6 +57,7 @@ Output ONLY a JSON object (optionally inside a \`\`\`json fenced block), no pros
   "category": "FDA | Clinical | Safety | Quality | Privacy | Research | General",
   "description": "1-2 sentence summary",
   "sourceUrl": "best reference URL you found",
+  "reportingStandard": "1-3 sentences: what an official compliance report for this standard must demonstrate, and the key clauses/sections to cite (e.g. 21 CFR 11.10(e) audit trail).",
   "rules": [ { "key": "...", "description": "...", "mode": "DETERMINISTIC", "severity": "HIGH", "appliesTo": "record.signed", "conditions": [ { "field": "metadata.signed", "operator": "truthy" } ] } ]
 }
 Produce 3-8 rules that capture the most important, monitorable requirements.`;

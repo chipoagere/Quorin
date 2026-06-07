@@ -6,19 +6,47 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Purple/violet brand (Stitch-inspired), works in light and dark.
+        // Warm near-black brand (relace.ai ink ~#191918) for primary buttons/logo.
         brand: {
-          DEFAULT: "#7c3aed", // violet-600
-          dark: "#6d28d9", // violet-700
-          light: "#a78bfa", // violet-400
+          DEFAULT: "#1f1d1a",
+          dark: "#000000",
+          light: "#78736b",
         },
-        // Dark surface tokens with a subtle purple tint.
+        // Clean graphite dark-surface scale (neutral, not purple — accent carries the violet).
         ink: {
-          950: "#0d0b16",
-          900: "#15121f",
-          800: "#1e1a2e",
-          700: "#2a2440",
+          950: "#0c0d11",
+          900: "#131519",
+          800: "#1c1f25",
+          700: "#282c34",
         },
+        // Semantic tokens driven by CSS variables (see globals.css). Used by the
+        // refreshed component system (Button, Card, bell, etc.).
+        bg: "var(--bg)",
+        surface: "var(--surface)",
+        "surface-2": "var(--surface-2)",
+        fg: "var(--fg)",
+        muted: "var(--muted)",
+        border: "var(--border)",
+        accent: { DEFAULT: "var(--accent)", fg: "var(--accent-fg)" },
+        success: "var(--success)",
+        warning: "var(--warning)",
+        danger: "var(--danger)",
+      },
+      fontFamily: {
+        sans: ["var(--font-geist-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
+        display: ["var(--font-display)", "ui-sans-serif", "system-ui", "sans-serif"],
+      },
+      boxShadow: {
+        // Soft, hue-tinted elevation (no pure-black drop shadows on light bg).
+        sm: "0 1px 2px 0 rgb(20 24 33 / 0.05)",
+        DEFAULT: "0 1px 2px 0 rgb(20 24 33 / 0.06), 0 1px 3px 0 rgb(20 24 33 / 0.05)",
+        md: "0 4px 12px -2px rgb(20 24 33 / 0.10)",
+        lg: "0 12px 32px -8px rgb(20 24 33 / 0.18)",
+      },
+      transitionTimingFunction: {
+        "out-quart": "cubic-bezier(0.25, 1, 0.5, 1)",
+        "out-expo": "cubic-bezier(0.16, 1, 0.3, 1)",
       },
     },
   },

@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { getPlanUsage } from "@/lib/billing";
 import { PLANS, PLAN_ORDER, planDef, formatLimit } from "@/lib/plans";
@@ -16,6 +17,7 @@ export default async function BillingPage({
   searchParams: Promise<{ status?: string }>;
 }) {
   const user = await requireUser();
+  if (user.role !== "ADMIN") redirect("/dashboard");
   const { status } = await searchParams;
   const usage = await getPlanUsage(user.orgId);
   const current = planDef(usage.plan);
@@ -35,15 +37,15 @@ export default async function BillingPage({
       </div>
 
       {status === "success" && (
-        <div className="rounded-md bg-emerald-50 p-3 text-sm text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+        <div className="rounded-none bg-emerald-50 p-3 text-sm text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
           Payment successful — your plan will update momentarily.
         </div>
       )}
       {status === "cancelled" && (
-        <div className="rounded-md bg-amber-50 p-3 text-sm text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">Checkout cancelled.</div>
+        <div className="rounded-none bg-amber-50 p-3 text-sm text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">Checkout cancelled.</div>
       )}
       {!configured && isAdmin && (
-        <div className="rounded-md bg-slate-100 p-3 text-sm text-slate-600 dark:bg-ink-800 dark:text-zinc-300">
+        <div className="rounded-none bg-slate-100 p-3 text-sm text-slate-600 dark:bg-ink-800 dark:text-zinc-300">
           Stripe isn&apos;t configured yet. Set <code>STRIPE_SECRET_KEY</code>,{" "}
           <code>STRIPE_PRICE_STARTER</code>, and <code>STRIPE_PRICE_PRO</code> in <code>.env</code> to enable checkout.
         </div>
@@ -69,7 +71,7 @@ export default async function BillingPage({
           return (
             <div
               key={planId}
-              className={`flex flex-col rounded-xl border bg-white p-5 shadow-sm dark:bg-ink-900 ${
+              className={`flex flex-col rounded-none border bg-white p-5 shadow-sm dark:bg-ink-900 ${
                 def.highlight ? "border-brand ring-1 ring-brand" : "border-slate-200 dark:border-ink-700"
               }`}
             >
@@ -85,22 +87,22 @@ export default async function BillingPage({
               </ul>
               <div className="mt-4">
                 {isCurrent ? (
-                  <div className="rounded-md bg-slate-100 px-4 py-2 text-center text-sm font-semibold text-slate-500 dark:bg-ink-800 dark:text-zinc-400">
+                  <div className="rounded-none bg-slate-100 px-4 py-2 text-center text-sm font-semibold text-slate-500 dark:bg-ink-800 dark:text-zinc-400">
                     Current plan
                   </div>
                 ) : planId === "CUSTOM" ? (
                   <a
                     href={`mailto:${SALES_EMAIL}?subject=Quorin%20Custom%20plan`}
-                    className="block rounded-md border border-slate-300 px-4 py-2 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-ink-700 dark:text-zinc-200 dark:hover:bg-ink-800"
+                    className="block rounded-none border border-slate-300 px-4 py-2 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-ink-700 dark:text-zinc-200 dark:hover:bg-ink-800"
                   >
                     Contact sales
                   </a>
                 ) : planId === "FREE" ? (
-                  <div className="rounded-md px-4 py-2 text-center text-sm text-slate-400 dark:text-zinc-500">—</div>
+                  <div className="rounded-none px-4 py-2 text-center text-sm text-slate-400 dark:text-zinc-500">—</div>
                 ) : isAdmin ? (
                   <UpgradeButton plan={planId as "STARTER" | "PRO"} label={`Upgrade to ${def.name}`} />
                 ) : (
-                  <div className="rounded-md px-4 py-2 text-center text-xs text-slate-400 dark:text-zinc-500">Admin only</div>
+                  <div className="rounded-none px-4 py-2 text-center text-xs text-slate-400 dark:text-zinc-500">Admin only</div>
                 )}
               </div>
             </div>

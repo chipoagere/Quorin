@@ -16,10 +16,11 @@ export async function createProtocolFromDraft(params: {
   draft: ProtocolDraft;
   source: ProtocolSource;
   activate: boolean;
+  skipLimit?: boolean; // baseline standard frameworks bypass the per-plan cap
 }): Promise<SaveResult> {
-  const { orgId, userId, draft, source, activate } = params;
+  const { orgId, userId, draft, source, activate, skipLimit } = params;
 
-  if (activate && !(await canAddProtocol(orgId))) {
+  if (activate && !skipLimit && !(await canAddProtocol(orgId))) {
     return {
       ok: false,
       code: "LIMIT",
@@ -39,6 +40,7 @@ export async function createProtocolFromDraft(params: {
         source,
         status: activate ? "ACTIVE" : "DRAFT",
         sourceUrl: draft.sourceUrl || null,
+        reportingStandard: draft.reportingStandard || null,
         rules: {
           create: (draft.rules ?? []).map((r) => ({
             key: r.key,

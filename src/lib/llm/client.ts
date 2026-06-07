@@ -56,38 +56,63 @@ export async function complete(opts: CompleteOptions): Promise<string> {
   throw new LlmNotConfiguredError();
 }
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 async function completeOpenAI({ system, user, maxTokens = 1024 }: CompleteOptions): Promise<string> {
   const baseUrl = process.env.LLM_BASE_URL!.replace(/\/$/, "");
   const apiKey = process.env.LLM_API_KEY || "not-needed"; // local servers (Ollama) ignore this
-  const model = process.env.LLM_MODEL || "meta-llama/llama-3.3-70b-instruct:free";
 
-  const res = await fetch(`${baseUrl}/chat/completions`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-      // Recommended (optional) attribution headers for OpenRouter.
-      "HTTP-Referer": process.env.LLM_SITE_URL || "https://quorin.app",
-      "X-Title": "Quorin",
-    },
-    body: JSON.stringify({
-      model,
-      max_tokens: maxTokens,
-      temperature: 0.2,
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-    }),
+  // LLM_MODEL may be a comma-separated fallback chain. OpenRouter routes to the
+  // first available model in `models`, which makes flaky free tiers usable.
+  const models = (process.env.LLM_MODEL || "meta-llama/llama-3.3-70b-instruct:free")
+    .split(",")
+    .map((m) => m.trim())
+    .filter(Boolean);
+
+  // OpenRouter allows at most 3 models in the fallback array.
+  const chain = models.slice(0, 3);
+  const body = JSON.stringify({
+    model: chain[0],
+    ...(chain.length > 1 ? { models: chain } : {}),
+    max_tokens: maxTokens,
+    temperature: 0.2,
+    messages: [
+      { role: "system", content: system },
+      { role: "user", content: user },
+    ],
   });
 
-  if (!res.ok) {
-    const detail = await res.text().catch(() => "");
-    throw new Error(`LLM request failed (${res.status}): ${detail.slice(0, 300)}`);
+  // Retry transient capacity errors (429/502/503) with backoff before giving up.
+  const RETRYABLE = new Set([429, 502, 503]);
+  let lastDetail = "";
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt > 0) await sleep(1200 * attempt);
+    const res = await fetch(`${baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+        // Recommended (optional) attribution headers for OpenRouter.
+        "HTTP-Referer": process.env.LLM_SITE_URL || "https://quorin.app",
+        "X-Title": "Quorin",
+      },
+      body,
+    });
+
+    if (res.ok) {
+      const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+      return data.choices?.[0]?.message?.content ?? "";
+    }
+
+    lastDetail = (await res.text().catch(() => "")).slice(0, 300);
+    if (!RETRYABLE.has(res.status)) {
+      throw new Error(`LLM request failed (${res.status}): ${lastDetail}`);
+    }
   }
 
-  const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-  return data.choices?.[0]?.message?.content ?? "";
+  throw new Error(
+    `LLM busy: all free models are rate-limited right now. Try again in a moment, or add credits/another key. (${lastDetail})`,
+  );
 }
 
 async function completeAnthropic({ system, user, maxTokens = 1024, webSearch }: CompleteOptions): Promise<string> {

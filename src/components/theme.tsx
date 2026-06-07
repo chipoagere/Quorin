@@ -5,11 +5,11 @@ import { useEffect, useState } from "react";
 const KEY = "quorin_theme";
 
 // Inline script that applies the saved theme before first paint (no flash).
-// Rendered in <head>. Defaults to the OS preference when nothing is stored.
+// Rendered in <head>. Defaults to LIGHT (the clean, neutral house style); users can
+// switch to dark with the toggle.
 export const themeInitScript = `
 (function(){try{
-  var t = localStorage.getItem('${KEY}');
-  if(!t){ t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+  var t = localStorage.getItem('${KEY}') || 'light';
   if(t === 'dark'){ document.documentElement.classList.add('dark'); }
 }catch(e){}})();
 `;
@@ -32,7 +32,7 @@ export function ThemeToggle() {
     <button
       onClick={toggle}
       aria-label="Toggle dark mode"
-      className="rounded-md border border-slate-300 p-2 text-slate-600 hover:bg-slate-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-ink-800"
+      className="rounded-none border border-slate-300 p-2 text-slate-600 hover:bg-slate-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-ink-800"
     >
       {dark ? (
         // Sun
