@@ -64,7 +64,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
+            className="w-full rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-dark active:scale-[0.98] disabled:opacity-60 dark:bg-white dark:text-[#1f1d1a] dark:hover:bg-white/90"
           >
             {loading ? "Creating..." : "Create lab"}
           </button>
@@ -72,7 +72,7 @@ export default function RegisterPage() {
 
         <p className="mt-4 text-center text-sm text-slate-500 dark:text-zinc-400">
           Already registered?{" "}
-          <Link href="/login" className="font-medium text-brand hover:underline">
+          <Link href="/login" className="font-semibold text-brand hover:underline dark:text-white">
             Sign in
           </Link>
         </p>

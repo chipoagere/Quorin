@@ -7,8 +7,20 @@ import { motion, useReducedMotion, AnimatePresence } from "motion/react";
 import NotificationBell from "@/components/NotificationBell";
 import { ThemeToggle } from "@/components/theme";
 import LogoutButton from "@/components/LogoutButton";
+import { Logo } from "@/components/Logo";
 
 export type NavItem = { href: string; label: string; icon: IconKey };
+
+const RAIL_KEY = "quorin_sidebar";
+
+// Applies the saved collapsed state before first paint (no flash, no hydration
+// mismatch — the markup is identical; only CSS reads the attribute).
+export const sidebarInitScript = `
+(function(){try{
+  var v = localStorage.getItem('${RAIL_KEY}');
+  document.documentElement.setAttribute('data-sidebar', v === 'collapsed' ? 'collapsed' : 'expanded');
+}catch(e){}})();
+`;
 
 type IconKey =
   | "overview"
@@ -43,8 +55,10 @@ function NavLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void 
     <Link
       href={item.href}
       onClick={onNavigate}
+      title={item.label}
+      data-tour={item.icon}
       aria-current={active ? "page" : undefined}
-      className={`group relative flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium transition-colors duration-150 ${
+      className={`rail-item group relative flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium transition-colors duration-150 ${
         active ? "bg-surface text-fg" : "text-muted hover:bg-surface/60 hover:text-fg"
       }`}
     >
@@ -64,12 +78,46 @@ function NavLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void 
         strokeWidth="1.7"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className={active ? "text-accent" : "text-muted group-hover:text-fg"}
+        className={`shrink-0 ${active ? "text-accent" : "text-muted group-hover:text-fg"}`}
       >
         {ICONS[item.icon]}
       </svg>
-      {item.label}
+      <span className="rail-label">{item.label}</span>
     </Link>
+  );
+}
+
+function CollapseToggle() {
+  function toggle() {
+    const el = document.documentElement;
+    const next = el.getAttribute("data-sidebar") === "collapsed" ? "expanded" : "collapsed";
+    el.setAttribute("data-sidebar", next);
+    try {
+      localStorage.setItem(RAIL_KEY, next);
+    } catch {}
+  }
+  return (
+    <button
+      onClick={toggle}
+      title="Collapse sidebar"
+      aria-label="Collapse sidebar"
+      className="rail-item group flex w-full items-center gap-3 px-3.5 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-surface/60 hover:text-fg"
+    >
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="rail-collapse-icon shrink-0"
+      >
+        <path d="M15 18l-6-6 6-6" />
+      </svg>
+      <span className="rail-label">Collapse</span>
+    </button>
   );
 }
 
@@ -79,19 +127,21 @@ function Panel({
   userName,
   role,
   onNavigate,
+  collapsible,
 }: {
   items: NavItem[];
   orgName: string;
   userName: string;
   role: string;
   onNavigate?: () => void;
+  collapsible?: boolean;
 }) {
   return (
     <div className="flex h-full flex-col bg-surface-2">
       {/* Brand */}
-      <div className="flex items-center gap-2.5 border-b border-border px-5 py-4">
-        <span className="grid h-7 w-7 place-items-center bg-brand text-sm font-bold text-white">Q</span>
-        <div className="min-w-0">
+      <div className="rail-brand flex items-center gap-2.5 border-b border-border px-5 py-4">
+        <Logo className="h-7 w-7 shrink-0 text-fg" />
+        <div className="rail-label min-w-0">
           <div className="text-sm font-bold leading-tight tracking-tight text-fg">Quorin</div>
           <div className="truncate text-xs text-muted">{orgName}</div>
         </div>
@@ -102,23 +152,34 @@ function Panel({
         {items.map((item) => (
           <NavLink key={item.href} item={item} onNavigate={onNavigate} />
         ))}
+        {collapsible && <CollapseToggle />}
       </nav>
 
       {/* Footer: user + controls */}
       <div className="border-t border-border p-3">
-        <div className="flex items-center justify-between gap-2 px-1.5 pb-2">
-          <div className="min-w-0">
-            <div className="truncate text-sm font-medium text-fg">{userName}</div>
-            <span className="inline-flex bg-surface px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted ring-1 ring-border">
-              {role}
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <NotificationBell />
-            <ThemeToggle />
-          </div>
+        <div className="rail-label min-w-0 px-1.5 pb-2">
+          <div className="truncate text-sm font-medium text-fg">{userName}</div>
+          <span className="inline-flex bg-surface px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted ring-1 ring-border">
+            {role}
+          </span>
         </div>
-        <LogoutButton />
+        <div className="rail-actions flex items-center gap-1.5">
+          <NotificationBell />
+          <ThemeToggle />
+          <button
+            onClick={() => window.dispatchEvent(new Event("quorin:tour"))}
+            aria-label="Take the product tour"
+            title="Take the product tour"
+            className="rounded-none border border-border p-2 text-muted transition-colors hover:bg-surface hover:text-fg"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9.5 9a2.5 2.5 0 0 1 4.5 1.5c0 1.5-2 2-2 3" />
+              <path d="M12 17h.01" />
+            </svg>
+          </button>
+          <LogoutButton />
+        </div>
       </div>
     </div>
   );
@@ -136,14 +197,14 @@ export default function Sidebar(props: {
   return (
     <>
       {/* Desktop: fixed rail */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-border lg:block print:hidden">
-        <Panel {...props} />
+      <aside className="app-rail fixed inset-y-0 left-0 z-30 hidden border-r border-border lg:block print:hidden">
+        <Panel {...props} collapsible />
       </aside>
 
       {/* Mobile: top bar + slide-in drawer */}
       <div className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-surface-2/90 px-4 py-3 backdrop-blur-sm lg:hidden print:hidden">
         <div className="flex items-center gap-2">
-          <span className="grid h-7 w-7 place-items-center bg-brand text-sm font-bold text-white">Q</span>
+          <Logo className="h-7 w-7 text-fg" />
           <span className="text-sm font-bold tracking-tight text-fg">Quorin</span>
         </div>
         <button

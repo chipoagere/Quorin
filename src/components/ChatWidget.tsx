@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { Logo } from "@/components/Logo";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -51,6 +52,7 @@ export default function ChatWidget() {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "Close assistant" : "Open assistant"}
+        data-tour="chat"
         className="fixed bottom-5 right-5 z-40 grid h-12 w-12 place-items-center bg-brand text-white shadow-lg transition hover:bg-brand-dark active:scale-95"
       >
         {open ? (
@@ -76,7 +78,7 @@ export default function ChatWidget() {
             {/* Header */}
             <div className="flex items-center justify-between border-b border-border bg-surface-2 px-4 py-3">
               <div className="flex items-center gap-2">
-                <span className="grid h-6 w-6 place-items-center bg-brand text-xs font-bold text-white">Q</span>
+                <Logo className="h-6 w-6 text-fg" />
                 <span className="text-sm font-semibold text-fg">Compliance assistant</span>
               </div>
               <span className="inline-flex items-center gap-1.5 text-[11px] text-muted">

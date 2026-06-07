@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import Sidebar, { type NavItem } from "./Sidebar";
 import ChatWidget from "@/components/ChatWidget";
+import ProductTour from "@/components/ProductTour";
 
 const NAV: (NavItem & { adminOnly?: boolean })[] = [
   { href: "/dashboard", label: "Overview", icon: "overview" },
@@ -27,10 +28,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <div className="min-h-screen bg-bg">
       <Sidebar items={items} orgName={user.org.name} userName={user.name} role={user.role} />
-      <div className="lg:pl-64">
+      <div className="app-main">
         <main className="mx-auto max-w-6xl px-6 py-8">{children}</main>
       </div>
       <ChatWidget />
+      <ProductTour firstName={user.name.split(" ")[0]} autoStart={!user.onboardedAt} />
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { Logo } from "@/components/Logo";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -35,7 +36,10 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-bg p-6 text-fg">
       <div className="w-full max-w-sm rounded-xl border border-border bg-surface p-8 shadow-md">
-        <h1 className="text-2xl font-bold tracking-tight text-brand">Quorin</h1>
+        <div className="flex items-center gap-2.5">
+          <Logo className="h-8 w-8 text-fg" />
+          <h1 className="text-2xl font-bold tracking-tight text-fg">Quorin</h1>
+        </div>
         <p className="mt-1 text-sm text-muted">Sign in to your lab dashboard</p>
 
         <form onSubmit={onSubmit} className="mt-6 space-y-4">
@@ -51,7 +55,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-dark active:scale-[0.98] disabled:opacity-60"
+            className="w-full rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-dark active:scale-[0.98] disabled:opacity-60 dark:bg-white dark:text-[#1f1d1a] dark:hover:bg-white/90"
           >
             {loading ? "Signing in..." : "Sign in"}
           </button>
@@ -59,8 +63,8 @@ export default function LoginPage() {
 
         <p className="mt-4 text-center text-sm text-muted">
           New lab?{" "}
-          <Link href="/register" className="font-medium text-brand hover:underline">
-            Register
+          <Link href="/register" className="font-semibold text-fg underline-offset-4 hover:underline">
+            Create an account
           </Link>
         </p>
       </div>

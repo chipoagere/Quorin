@@ -10,10 +10,11 @@ import {
   type MotionValue,
 } from "motion/react";
 import { ThemeToggle } from "@/components/theme";
+import { Logo } from "@/components/Logo";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-export function HeroShowcase({ loggedIn }: { loggedIn: boolean }) {
+export function HeroShowcase() {
   const reduce = useReducedMotion();
 
   // Pointer position, normalized to [-0.5, 0.5] across the stage.
@@ -57,23 +58,18 @@ export function HeroShowcase({ loggedIn }: { loggedIn: boolean }) {
       {/* Overlay nav */}
       <header className="relative z-10">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-          <span className="text-xl font-semibold tracking-tight text-white">Quorin</span>
+          <span className="flex items-center gap-2 text-xl font-semibold tracking-tight text-white">
+            <Logo className="h-6 w-6 text-white" />
+            Quorin
+          </span>
           <nav className="flex items-center gap-3 text-sm sm:gap-5">
             <a href="#features" className="hidden text-white/70 transition-colors hover:text-white sm:inline">Features</a>
             <a href="#pricing" className="hidden text-white/70 transition-colors hover:text-white sm:inline">Pricing</a>
             <ThemeToggle />
-            {loggedIn ? (
-              <Link href="/dashboard" className="rounded-md bg-white px-3.5 py-2 font-semibold text-[#1f1d1a] transition hover:bg-white/90 active:scale-[0.98] sm:px-4">
-                Dashboard
-              </Link>
-            ) : (
-              <>
-                <Link href="/login" className="hidden text-white/70 transition-colors hover:text-white sm:inline">Sign in</Link>
-                <Link href="/register" className="rounded-md bg-white px-3.5 py-2 font-semibold text-[#1f1d1a] transition hover:bg-white/90 active:scale-[0.98] sm:px-4">
-                  Get started
-                </Link>
-              </>
-            )}
+            <Link href="/login" className="hidden text-white/70 transition-colors hover:text-white sm:inline">Sign in</Link>
+            <Link href="/get-started" className="rounded-md bg-white px-3.5 py-2 font-semibold text-[#1f1d1a] transition hover:bg-white/90 active:scale-[0.98] sm:px-4">
+              Get started
+            </Link>
           </nav>
         </div>
       </header>
@@ -93,27 +89,27 @@ export function HeroShowcase({ loggedIn }: { loggedIn: boolean }) {
           <HeroLine>
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-white/80 backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-[#fcaa2d]" />
-              Real-time lab compliance
+              Real-time compliance, any industry
             </span>
           </HeroLine>
           <HeroLine>
             <h1 className="mt-5 font-display font-semibold leading-[1.02] tracking-[-0.035em] text-white [font-size:var(--step-display)]">
-              Compliance that watches your lab in real time
+              Compliance that watches your stack in real time
             </h1>
           </HeroLine>
           <HeroLine>
             <p className="mt-6 max-w-md text-pretty text-white/75 [font-size:var(--step-lead)] [line-height:1.55]">
-              Quorin connects to your lab software, checks every action against your protocols,
+              Quorin connects to the software you already run, checks every action against your protocols,
               and flags problems the moment they happen.
             </p>
           </HeroLine>
           <HeroLine>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
-                href={loggedIn ? "/dashboard" : "/register"}
+                href="/get-started"
                 className="rounded-lg bg-[#fcaa2d] px-6 py-3 font-semibold text-[#1f1d1a] shadow-[0_8px_30px_-8px_rgba(252,170,45,0.6)] transition hover:brightness-[1.04] active:scale-[0.98]"
               >
-                {loggedIn ? "Open dashboard" : "Start free"}
+                Start free
               </Link>
               <a
                 href="#features"
@@ -171,7 +167,7 @@ export function HeroShowcase({ loggedIn }: { loggedIn: boolean }) {
                 </span>
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-white">New violation</p>
-                  <p className="mt-0.5 text-xs leading-snug text-white/65">Edit recorded without a reason · 21 CFR 11.10(e)</p>
+                  <p className="mt-0.5 text-xs leading-snug text-white/65">Access granted without approval · SOC 2 CC6.1</p>
                 </div>
               </div>
             </div>
@@ -262,15 +258,15 @@ function Laptop() {
 
 function DashboardScreen() {
   const issues = [
-    { code: "21 CFR 11.10(e)", msg: "Edit recorded without a reason", tone: "danger" as const },
-    { code: "ISO 15189 5.8", msg: "Result released before review", tone: "warning" as const },
+    { code: "SOC 2 CC6.1", msg: "Access granted without approval", tone: "danger" as const },
+    { code: "PCI DSS 10.2", msg: "Change shipped before review", tone: "warning" as const },
   ];
   return (
     <div className="grid grid-cols-[112px_1fr] bg-[#101116] text-white">
       {/* mini sidebar — mirrors the app's real left nav (replaces the old top bar) */}
       <div className="flex flex-col border-r border-white/8">
         <div className="flex items-center gap-2 border-b border-white/8 px-3 py-2.5 text-[11px] font-semibold">
-          <span className="grid h-5 w-5 place-items-center bg-[#fcaa2d] text-[10px] font-bold text-[#1f1d1a]">Q</span>
+          <Logo className="h-5 w-5 text-[#fcaa2d]" />
           Quorin
         </div>
         <div className="flex flex-col gap-0.5 py-2">

@@ -146,6 +146,57 @@
     inset 0 1px 0 0 color-mix(in oklch, white 12%, transparent);
 }
 
+/* ===== Collapsible sidebar =====
+   The rail width and the main-content offset both read --rail-w, and the
+   collapsed state is a root data attribute set pre-paint by an init script — so
+   the server-rendered main and the client rail stay in sync with no prop
+   drilling and no hydration flash. */
+:root { --rail-w: 16rem; }
+html[data-sidebar="collapsed"] { --rail-w: 4.25rem; }
+
+@media (min-width: 1024px) {
+  .app-rail { width: var(--rail-w); transition: width 280ms var(--ease-out); }
+  .app-main { padding-left: var(--rail-w); transition: padding-left 280ms var(--ease-out); }
+}
+
+/* Collapsed desktop rail: drop the text, center the marks. Scoped to .app-rail
+   so the mobile drawer (same Panel markup, rendered outside .app-rail) is never
+   affected. */
+html[data-sidebar="collapsed"] .app-rail .rail-label { display: none; }
+html[data-sidebar="collapsed"] .app-rail .rail-item,
+html[data-sidebar="collapsed"] .app-rail .rail-brand {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+html[data-sidebar="collapsed"] .app-rail .rail-actions { flex-direction: column; }
+html[data-sidebar="collapsed"] .app-rail .rail-collapse-icon { transform: rotate(180deg); }
+.rail-collapse-icon { transition: transform 280ms var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-rail, .app-main, .rail-collapse-icon { transition: none !important; }
+}
+
+/* Logo marquee — a track holds two identical halves; translating by -50%
+   loops seamlessly. Duration is set per-row via --marquee-dur; the reverse
+   row flips direction. Pauses on hover so a visitor can read a mark. */
+@keyframes q-marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.q-marquee {
+  display: flex;
+  width: max-content;
+  animation: q-marquee var(--marquee-dur, 60s) linear infinite;
+  will-change: transform;
+}
+.q-marquee--reverse {
+  animation-direction: reverse;
+}
+.q-marquee-row:hover .q-marquee {
+  animation-play-state: paused;
+}
+
 /* Slow drift for the photographic backdrop, so the hero never feels static. */
 @keyframes q-pan {
   from { transform: scale(1.08) translate3d(0, 0, 0); }
@@ -169,7 +220,15 @@
   }
   .q-rise,
   .q-float,
-  .q-pan {
+  .q-pan,
+  .q-marquee {
     animation: none !important;
+  }
+  /* Without motion the marquee can't scroll, so let the rows wrap and show
+     every logo at rest instead of clipping to one screen width. */
+  .q-marquee {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
   }
 }

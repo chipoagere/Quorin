@@ -1,16 +1,16 @@
 import Link from "next/link";
-import { getSession } from "@/lib/auth";
 import { PLANS, PLAN_ORDER, formatLimit } from "@/lib/plans";
 import { CurrencyToggle, PriceTag } from "@/components/currency";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { HeroShowcase } from "./_landing/HeroShowcase";
+import { PlatformMarquee } from "./_landing/PlatformMarquee";
 
 export const dynamic = "force-dynamic";
 
 const FEATURES = [
   {
     title: "Sits in the middle of your stack",
-    body: "Quorin connects to the software your lab already runs and checks every action against your protocols the moment it happens.",
+    body: "Quorin connects to the software your team already runs and checks every action against your protocols the moment it happens.",
   },
   {
     title: "Connect anything",
@@ -18,7 +18,7 @@ const FEATURES = [
   },
   {
     title: "AI drafts your protocols",
-    body: "Name a standard — 21 CFR Part 11, ISO 15189, CLIA — and the AI drafts a structured, editable rule set, with the reporting requirements attached.",
+    body: "Name a standard, from 21 CFR Part 11 to SOC 2, PCI DSS, or GDPR, and the AI drafts a structured, editable rule set with the reporting requirements attached.",
   },
   {
     title: "Signed, verifiable reports",
@@ -27,28 +27,19 @@ const FEATURES = [
 ];
 
 export default async function Landing() {
-  const session = await getSession();
-
   return (
     <div className="min-h-screen bg-bg text-fg">
-      <HeroShowcase loggedIn={!!session} />
+      <HeroShowcase />
 
-      {/* Credibility strip */}
-      <section className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-10 gap-y-3 px-6 py-6 text-sm font-medium text-muted">
-          <span className="text-xs uppercase tracking-wide text-muted/70">Connects with</span>
-          {["LabArchives", "Benchling", "GitHub", "Slack", "Any webhook"].map((n) => (
-            <span key={n}>{n}</span>
-          ))}
-        </div>
-      </section>
+      {/* Platform logo marquee — compliance reaches across industries */}
+      <PlatformMarquee />
 
       {/* Features */}
       <section id="features" className="bg-surface-2 py-20 md:py-28">
         <div className="mx-auto max-w-6xl px-6">
           <Reveal>
             <h2 className="max-w-2xl font-semibold tracking-tight [font-size:var(--step-h2)]">
-              Compliance work that keeps up with the bench
+              Compliance work that keeps up with your team
             </h2>
           </Reveal>
           <Stagger className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -101,7 +92,7 @@ export default async function Landing() {
                         Contact sales
                       </a>
                     ) : (
-                      <Link href="/register" className="mt-4 rounded-md bg-brand px-4 py-2 text-center text-sm font-semibold text-white transition hover:bg-brand-dark active:scale-[0.98]">
+                      <Link href="/get-started" className="mt-4 rounded-md bg-brand px-4 py-2 text-center text-sm font-semibold text-white transition hover:bg-brand-dark active:scale-[0.98]">
                         {id === "FREE" ? "Start free" : `Choose ${def.name}`}
                       </Link>
                     )}
@@ -115,7 +106,7 @@ export default async function Landing() {
 
       <footer className="border-t border-border py-8">
         <div className="mx-auto max-w-6xl px-6 text-sm text-muted">
-          © {new Date().getFullYear()} Quorin · compliance middleware for life-science labs.
+          © {new Date().getFullYear()} Quorin · AI compliance middleware for every regulated industry.
         </div>
       </footer>
     </div>

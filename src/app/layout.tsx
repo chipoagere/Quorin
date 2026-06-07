@@ -5,6 +5,7 @@ import { Bricolage_Grotesque } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
 import { themeInitScript } from "@/components/theme";
+import { sidebarInitScript } from "@/app/(dashboard)/Sidebar";
 
 // Distinctive display face for headings (relace.ai-style character), paired with
 // Geist for readable body/UI.
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning className={`${GeistSans.variable} ${GeistMono.variable} ${display.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: sidebarInitScript }} />
       </head>
       <body className="font-sans">
         {children}
